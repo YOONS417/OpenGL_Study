@@ -55,3 +55,40 @@ unsigned int LoadTexture(const std::string& path, const std::string& directory, 
 	}
 	return TextureID;
 }
+
+unsigned int LoadCubemap(std::vector<std::string> skybox_faces)
+{
+	unsigned int skyboxtextureID;
+	glGenTextures(1, &skyboxtextureID);
+	glBindTexture(GL_TEXTURE_CUBE_MAP, skyboxtextureID);
+
+	std::cout << "\n" << "==============Loaded Cubemap Texture==============" << std::endl; 
+	stbi_set_flip_vertically_on_load(false); // 이미지 상하 반전 설정
+
+	int width, height, nrComponents;
+	for (unsigned i = 0; i < skybox_faces.size(); i++) 
+	{
+		unsigned char* data = stbi_load(skybox_faces[i].c_str(), &width, &height, &nrComponents, 0);
+		if (data)
+		{
+			glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+			stbi_image_free(data);
+
+			std::cout << "Texture successfully loaded at path : " << skybox_faces[i] << std::endl;
+			std::cout << "Texture Image nrComponents : " << nrComponents << std::endl;
+		}
+		else
+		{
+			std::cout << "Cubemap texture failed to load at path : " << skybox_faces[i] << std::endl;
+			stbi_image_free(data);
+		}
+
+	}
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);	
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+
+	return skyboxtextureID;
+}

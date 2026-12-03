@@ -35,12 +35,12 @@ bool isFlashlightOn, isFpressed = false; // F키 설정
 bool isWireframemodeOn, isWpressed = false;  // W키 설정
 float NearPlane = 0.1f, FarPlane = 100.0f; // near, far plane
 const int Grass_count = 40;     // grass 개수
-const int Window_count = 4;     // window 개수
+const int Window_count = 3;     // window 개수
 
 glm::vec3 Light_Direction(0.2f, -0.8f, 0.2f); // 평행광 방향(Directional Light)
 glm::vec3 Pointlight_Pos(7.0f, 0.0f, 0.0f);   // Lighting cube 위치
 glm::vec3 Terrain_Pos(0.0f, -5.0f, 0.0f);     // Terrain 위치  
-glm::vec3 Terrain_Scale(20.0f, 1.0f, 20.0f);  // Terrain Scale
+glm::vec3 Terrain_Scale(50.0f, 1.0f, 50.0f);  // Terrain Scale
 
 int main() {
     glfwInit();
@@ -78,7 +78,8 @@ int main() {
     Shader Grass_Shader("Shaders/grass.vert", "Shaders/grass.frag");               // grass Shader
     Shader Windows_Shader("Shaders/grass.vert", "Shaders/window.frag");            // grass Shader와 같은 shader를 사용하지만, 다른 texture를 사용하기 때문에 shader를 따로 생성
     // 화면 출력(pass 2)를 위한 간단한 quad shader
-    Shader ScreenQuad_Shader("Shaders/screenquad.vert", "Shaders/screenquad.frag"); // screen quad shader
+    Shader ScreenQuad_Shader("Shaders/screenquad.vert", "Shaders/screenquad.frag");// screen quad shader
+	Shader Skybox_Shader("Shaders/skybox.vert", "Shaders/skybox.frag");            // skybox Shader
 
     float cube_vert[] = {  // each point : 0 ~ 7
         // Fornt surface      //법선                                                   index
@@ -258,6 +259,17 @@ int main() {
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
 
+    // --skybox--
+    unsigned int  skyboxVAO;
+    glGenVertexArrays(1, &skyboxVAO);
+    glBindVertexArray(skyboxVAO);
+
+    glBindBuffer(GL_ARRAY_BUFFER, cubeVBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, cubeEBO);
+
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+
     //--screen quad--
     unsigned int screenquadVBO, screenquadVAO, screenquadEBO;
     glGenBuffers(1, &screenquadVBO);
@@ -277,13 +289,6 @@ int main() {
     // texture coordinate
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
-
-    /* Framebuffer 생성 과정
-    * VAO/VBO/EBO , Testure 로드
-    1. Custom Framebuffer 객체 생성 (glGenFramebuffers)
-    2. 색상 정보를 담을 텍스처 생성 (LoadTexture처럼 텅 빈 Color Texture 생성)
-    3. 깊이/스텐실을 처리할 Renderbuffer(RBO) 생성
-    4. 텍스처와 RBO를 Framebuffer에 결합(glFramebufferTexture2D / glFramebufferRenderbuffer) */
 
     // initalize FBO, custom framebuffer 생성
     unsigned int FBO;
@@ -334,6 +339,18 @@ int main() {
     unsigned int Windows_DiffuseMap = LoadTexture("window.png");
     Windows_Shader.use();
     Windows_Shader.setInt("texture_diffuse", 0);
+
+    std::vector<std::string> faces
+    {
+        "Skybox/mountain/Maskonaive3/posx.jpg",
+        "Skybox/mountain/Maskonaive3/negx.jpg",
+        "Skybox/mountain/Maskonaive3/posy.jpg",
+        "Skybox/mountain/Maskonaive3/negy.jpg",
+        "Skybox/mountain/Maskonaive3/posz.jpg",
+        "Skybox/mountain/Maskonaive3/negz.jpg"
+    };
+
+    unsigned int CubemapTexture = LoadCubemap(faces);
 
     // --Instruction-- 
     std::cout << "\n" << "=================Camera Control=================" << std::endl;
@@ -393,6 +410,25 @@ int main() {
         glm::mat4 projection = glm::perspective(glm::radians(camera.CamFov()), (float)Screen_Width / (float)Screen_Height, NearPlane, FarPlane);
         // near가 0에 너무 가까우면 depth buffer의 정밀도가 떨어짐
         // far가 너무 멀면 이세한 z차이를 구분 못함(Z-fighting 발생)
+
+        // =============================Skybox==============================
+		// skybox는 카메라를 원점으로 하는 cube이므로, view matrix에서 translation을 제거해야 함
+		// skybox의 깊이 값을 1(최댓값)로 설정하여, 다른 오브젝트보다 항상 뒤에 그려지도록 함
+        //
+		glDepthFunc(GL_LEQUAL);     // skybox는 depth buffer의 far plane에 그려지므로, depth test를 less-equal로 설정
+		glDisable(GL_CULL_FACE);    // skybox는 상자 안에서 보이므로 cull 비활성화
+        Skybox_Shader.use();
+		glm::mat4 Skybox_View = glm::mat4(glm::mat3(view)); 
+        Skybox_Shader.setMat4("View", Skybox_View);
+        Skybox_Shader.setMat4("Projection", projection);
+
+        glBindVertexArray(skyboxVAO);
+		glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, CubemapTexture);
+        glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+        glEnable(GL_CULL_FACE);
+        glDepthFunc(GL_LESS);
+    
         // =============================Terrain==============================
         // 깊이 비교를 정상 수행, 스텐실버퍼에는 아무것도 기록하지 않음
         glEnable(GL_DEPTH_TEST);
@@ -550,7 +586,7 @@ int main() {
             Windows_Shader.setMat4("Model", window_model);
             glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
         }
-
+        
         glDepthMask(GL_TRUE);
         glDisable(GL_BLEND);
 
@@ -562,8 +598,8 @@ int main() {
 
         ScreenQuad_Shader.use();
         ScreenQuad_Shader.setInt("screenTexture", 0);
-        //ScreenQuad_Shader.setFloat("xoffset", 1.0f / (float)Screen_Width);
-        //ScreenQuad_Shader.setFloat("yoffset", 1.0f / (float)Screen_Height);
+        ScreenQuad_Shader.setFloat("xoffset", 1.0f / (float)Screen_Width);
+        ScreenQuad_Shader.setFloat("yoffset", 1.0f / (float)Screen_Height);
         glBindVertexArray(screenquadVAO);
         glDisable(GL_DEPTH_TEST);       // 2D 화면에 출력할 때 depth test는 필요 없음
         glActiveTexture(GL_TEXTURE0);   // Pass 1 에서 완성된 FBO texture를 바인딩

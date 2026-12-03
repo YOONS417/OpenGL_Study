@@ -141,25 +141,23 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\Commons\Camera.h" />
+    <ClInclude Include="..\..\Commons\ShaderClass.h" />
     <ClInclude Include="..\..\Commons\Texture.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\FrameBuffer\Shaders\blur.frag" />
-    <None Include="..\FrameBuffer\Shaders\edge_detection.frag" />
-    <None Include="..\FrameBuffer\Shaders\grass.frag" />
-    <None Include="..\FrameBuffer\Shaders\grass.vert" />
-    <None Include="..\FrameBuffer\Shaders\grayscale.frag" />
-    <None Include="..\FrameBuffer\Shaders\inversion.frag" />
-    <None Include="..\FrameBuffer\Shaders\MultipleLight.frag" />
-    <None Include="..\FrameBuffer\Shaders\outline.frag" />
-    <None Include="..\FrameBuffer\Shaders\outline.vert" />
-    <None Include="..\FrameBuffer\Shaders\pointlight.frag" />
-    <None Include="..\FrameBuffer\Shaders\pointlight.vert" />
-    <None Include="..\FrameBuffer\Shaders\screenquad.frag" />
-    <None Include="..\FrameBuffer\Shaders\screenquad.vert" />
-    <None Include="..\FrameBuffer\Shaders\sharpen_kernel.frag" />
-    <None Include="..\FrameBuffer\Shaders\window.frag" />
-    <None Include="..\FrameBuffer\Shaders\woodbox.vert" />
+    <None Include="Shaders\grass.frag" />
+    <None Include="Shaders\grass.vert" />
+    <None Include="Shaders\MultipleLight.frag" />
+    <None Include="Shaders\outline.frag" />
+    <None Include="Shaders\outline.vert" />
+    <None Include="Shaders\pointlight.frag" />
+    <None Include="Shaders\pointlight.vert" />
+    <None Include="Shaders\screenquad.frag" />
+    <None Include="Shaders\screenquad.vert" />
+    <None Include="Shaders\skybox.frag" />
+    <None Include="Shaders\skybox.vert" />
+    <None Include="Shaders\window.frag" />
+    <None Include="Shaders\woodbox.vert" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

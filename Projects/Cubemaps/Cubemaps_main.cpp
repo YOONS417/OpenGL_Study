@@ -410,24 +410,6 @@ int main() {
         glm::mat4 projection = glm::perspective(glm::radians(camera.CamFov()), (float)Screen_Width / (float)Screen_Height, NearPlane, FarPlane);
         // near가 0에 너무 가까우면 depth buffer의 정밀도가 떨어짐
         // far가 너무 멀면 이세한 z차이를 구분 못함(Z-fighting 발생)
-
-        // =============================Skybox==============================
-		// skybox는 카메라를 원점으로 하는 cube이므로, view matrix에서 translation을 제거해야 함
-		// skybox의 깊이 값을 1(최댓값)로 설정하여, 다른 오브젝트보다 항상 뒤에 그려지도록 함
-        //
-		glDepthFunc(GL_LEQUAL);     // skybox는 depth buffer의 far plane에 그려지므로, depth test를 less-equal로 설정
-		glDisable(GL_CULL_FACE);    // skybox는 상자 안에서 보이므로 cull 비활성화
-        Skybox_Shader.use();
-		glm::mat4 Skybox_View = glm::mat4(glm::mat3(view)); 
-        Skybox_Shader.setMat4("View", Skybox_View);
-        Skybox_Shader.setMat4("Projection", projection);
-
-        glBindVertexArray(skyboxVAO);
-		glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_CUBE_MAP, CubemapTexture);
-        glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
-        glEnable(GL_CULL_FACE);
-        glDepthFunc(GL_LESS);
     
         // =============================Terrain==============================
         // 깊이 비교를 정상 수행, 스텐실버퍼에는 아무것도 기록하지 않음
@@ -560,6 +542,24 @@ int main() {
         // draw
         glBindVertexArray(pointlightVAO);
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+
+       // =============================Skybox==============================
+       // skybox는 카메라를 원점으로 하는 cube이므로, view matrix에서 translation을 제거해야 함
+       // skybox의 깊이 값을 1(최댓값)로 설정하여, 다른 오브젝트보다 항상 뒤에 그려지도록 함
+       // 불투명 오브젝트를 모두 그린 후, 투명 오브젝트를 그리기 전에 skybox를 그려야 함
+        glDepthFunc(GL_LEQUAL);     // skybox는 depth buffer의 far plane에 그려지므로, depth test를 less-equal로 설정
+        glDisable(GL_CULL_FACE);    // skybox는 상자 안에서 보이므로 cull 비활성화
+        Skybox_Shader.use();
+        glm::mat4 Skybox_View = glm::mat4(glm::mat3(view));
+        Skybox_Shader.setMat4("View", Skybox_View);
+        Skybox_Shader.setMat4("Projection", projection);
+
+        glBindVertexArray(skyboxVAO);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, CubemapTexture);
+        glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+        glEnable(GL_CULL_FACE);
+        glDepthFunc(GL_LESS);
 
         // =============================Windows============================== 
         // 모든 불투명 오브젝트를 그린 후, 투명 오브젝트를 그리기

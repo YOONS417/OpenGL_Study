@@ -73,6 +73,7 @@ int main() {
     std::cout << "=================Linked Shaders=================" << std::endl;
     Shader PointLight_Shader("Shaders/pointlight.vert", "Shaders/pointlight.frag");// Point Light Shader 
     Shader WoodBox_Shader("Shaders/woodbox.vert", "Shaders/MultipleLight.frag");   // Cube Shader
+    Shader ReflectionBox_Shader("Shaders/reflection.vert", "Shaders/reflection.frag"); // reflection box shader
     Shader Terrain_Shader("Shaders/woodbox.vert", "Shaders/MultipleLight.frag");   // Terrain Shader, Box와 같은 shader를 사용하지만, 다른 texture를 사용하기 때문에 shader를 따로 생성
     Shader Outline_Shader("Shaders/outline.vert", "Shaders/outline.frag");         // outline Shader
     Shader Grass_Shader("Shaders/grass.vert", "Shaders/grass.frag");               // grass Shader
@@ -269,6 +270,8 @@ int main() {
 
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
 
     //--screen quad--
     unsigned int screenquadVBO, screenquadVAO, screenquadEBO;
@@ -491,11 +494,21 @@ int main() {
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
 
         // --box2--
+		glStencilMask(0x00);  // stencil buffer에 기록하지 않음 : 외곽선 필요 없음
+        ReflectionBox_Shader.use();
+		ReflectionBox_Shader.setInt("Skybox", 0);
+		ReflectionBox_Shader.setMat4("View", view);
+		ReflectionBox_Shader.setMat4("Projection", projection);
+		ReflectionBox_Shader.setVec3("CameraPos", camera.CamPosition);  // 카메라 위치를 shader로 전달
+
         glm::mat4 box_model2 = glm::translate(box_model, glm::vec3(0.0f, 0.0f, -3.0f));
-        WoodBox_Shader.setMat4("Model", box_model2);
+        ReflectionBox_Shader.setMat4("Model", box_model2);
 
         glBindVertexArray(cubeVAO);
+		glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, CubemapTexture);
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+
         // =============================Out Line==============================
         // 본체가 그려진 영역(스텐실 1)을 제외한 테두리 부분만 외곽선 색 출력
         glStencilFunc(GL_NOTEQUAL, 1, 0xFF);  // 스텐실 값이 1이 아닌 영역(테두리)만 통과 -> 상자 본체 영역은 버려짐
@@ -509,16 +522,8 @@ int main() {
         Outline_Shader.setMat4("Projection", projection);
 
         float outline_scale = 1.07f;
-        // --box1 outline--
         glm::mat4 box1_outline = glm::scale(box_model, glm::vec3(outline_scale));
         Outline_Shader.setMat4("Model", box1_outline);
-
-        glBindVertexArray(cubeVAO);
-        glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
-
-        // -- box2 outline
-        glm::mat4 box2_outline = glm::scale(box_model2, glm::vec3(outline_scale));
-        Outline_Shader.setMat4("Model", box2_outline);
 
         glBindVertexArray(cubeVAO);
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);

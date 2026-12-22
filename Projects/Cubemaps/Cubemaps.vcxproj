@@ -152,6 +152,8 @@
     <None Include="Shaders\outline.vert" />
     <None Include="Shaders\pointlight.frag" />
     <None Include="Shaders\pointlight.vert" />
+    <None Include="Shaders\reflection.frag" />
+    <None Include="Shaders\reflection.vert" />
     <None Include="Shaders\screenquad.frag" />
     <None Include="Shaders\screenquad.vert" />
     <None Include="Shaders\skybox.frag" />

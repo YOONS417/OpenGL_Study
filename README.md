@@ -153,6 +153,7 @@ C++와 OpenGL을 사용하여 그래픽스 렌더링의 기초를 다지는 프�
 | **12. Face culling** | <video src="https://github.com/user-attachments/assets/https://github.com/user-attachments/assets/f4ccdc5e-2db6-44dd-b2a2-f41f4193661a" autoplay loop muted playsinline controls width="250"></video> | 오브젝트 정점의 인덱스를 counter-clockwise방향으로 설정하여 view(camera)에서 상자의 보이지 않는 부분을 그리지 않아 GPU의 부하를 줄여 렌더링 성능을 최적화, 덕분에 texture,lighting등 복잡한 fragment shader연산이 실행되지 않음 |
 | **13. Blending** | <video src="https://github.com/user-attachments/assets/https://github.com/user-attachments/assets/f4392b6c-9710-4584-8c51-05a23c5bc8c7" autoplay loop muted playsinline controls width="250"></video> |  shader에서 텍스쳐의 알파값이 일정 기준 미만이면 해당 픽셀을 페기함, 픽셀을 버리는 것은 반 투면 이미지를 렌더링할 수 있는 유연성이 없어 이미지를 서로 다른 투명도로 Blending함, 깊이 테스트는 픽셀이 투명성을 가지는지 상관하지 않고 계산하므로 투명 오브젝트를 그리는 동안 깊이를 활성화를 하지만 buffer에 기록하지 않음, 투명 오브젝트 뒤에 오브젝트를 표시하려면 가장 먼 오브젝트를 먼저 그린 후 투명 오브젝트를 그려야 함 |
 | **14. Frame Buffer** | <video src="https://github.com/user-attachments/assets/https://github.com/user-attachments/assets/079851c4-d05d-41ac-a549-fce4145b9a2d" autoplay loop muted playsinline controls width="250"></video> |  | 
+| **15. CubeMap** | <video src="https://github.com/user-attachments/assets/https://github.com/user-attachments/assets/3766485d-6b3d-4ae0-9a45-da7054d9764d" autoplay loop muted playsinline controls width="250"></video> |  |
 
 
 

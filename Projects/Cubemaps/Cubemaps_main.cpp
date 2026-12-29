@@ -74,6 +74,7 @@ int main() {
     Shader PointLight_Shader("Shaders/pointlight.vert", "Shaders/pointlight.frag");// Point Light Shader 
     Shader WoodBox_Shader("Shaders/woodbox.vert", "Shaders/MultipleLight.frag");   // Cube Shader
     Shader ReflectionBox_Shader("Shaders/reflection.vert", "Shaders/reflection.frag"); // reflection box shader
+	Shader RefractionBox_Shader("Shaders/reflection.vert", "Shaders/refraction.frag"); // refraction box shader (vert는 reflection과 동일)
     Shader Terrain_Shader("Shaders/woodbox.vert", "Shaders/MultipleLight.frag");   // Terrain Shader, Box와 같은 shader를 사용하지만, 다른 texture를 사용하기 때문에 shader를 따로 생성
     Shader Outline_Shader("Shaders/outline.vert", "Shaders/outline.frag");         // outline Shader
     Shader Grass_Shader("Shaders/grass.vert", "Shaders/grass.frag");               // grass Shader
@@ -272,6 +273,18 @@ int main() {
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(1);
 	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+
+	// -- dynamic reflection box --
+	const unsigned int DYNAMIC_ENV_SIZE = 512; // 반사 해상도 
+
+	unsigned int dynamicEnvFBO, dynamicEnvRBO, dynamicEnvCubeMap;
+	glGenFramebuffers(1, &dynamicEnvFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, dynamicEnvFBO);
+      
+
+
+
+
 
     //--screen quad--
     unsigned int screenquadVBO, screenquadVAO, screenquadEBO;
@@ -493,7 +506,7 @@ int main() {
         glBindVertexArray(cubeVAO);
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
 
-        // --box2--
+		// --box2-- 반사율이 있는 상자(ReflectionBox_Shader)
 		glStencilMask(0x00);  // stencil buffer에 기록하지 않음 : 외곽선 필요 없음
         ReflectionBox_Shader.use();
 		ReflectionBox_Shader.setInt("Skybox", 0);
@@ -501,13 +514,28 @@ int main() {
 		ReflectionBox_Shader.setMat4("Projection", projection);
 		ReflectionBox_Shader.setVec3("CameraPos", camera.CamPosition);  // 카메라 위치를 shader로 전달
 
-        glm::mat4 box_model2 = glm::translate(box_model, glm::vec3(0.0f, 0.0f, -3.0f));
+        glm::mat4 box_model2 = glm::translate(box_model, glm::vec3(2.0f, 0.0f, 0.0f));
         ReflectionBox_Shader.setMat4("Model", box_model2);
 
         glBindVertexArray(cubeVAO);
 		glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_CUBE_MAP, CubemapTexture);
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+
+		// -box3-- 굴절율이 있는 상자(RefractionBox_Shader)
+        RefractionBox_Shader.use();
+		RefractionBox_Shader.setInt("Skybox", 0);
+		RefractionBox_Shader.setMat4("View", view);
+		RefractionBox_Shader.setMat4("Projection", projection);
+		RefractionBox_Shader.setVec3("CameraPos", camera.CamPosition);  // 카메라 위치를 shader로 전달
+
+		glm::mat4 box_model3 = glm::translate(box_model, glm::vec3(-2.0f, 0.0f, 0.0f));
+		RefractionBox_Shader.setMat4("Model", box_model3);
+
+		glBindVertexArray(cubeVAO);
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_CUBE_MAP, CubemapTexture);
+		glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
 
         // =============================Out Line==============================
         // 본체가 그려진 영역(스텐실 1)을 제외한 테두리 부분만 외곽선 색 출력
@@ -521,7 +549,7 @@ int main() {
         Outline_Shader.setMat4("View", view);
         Outline_Shader.setMat4("Projection", projection);
 
-        float outline_scale = 1.07f;
+        float outline_scale = 1.06f;
         glm::mat4 box1_outline = glm::scale(box_model, glm::vec3(outline_scale));
         Outline_Shader.setMat4("Model", box1_outline);
 

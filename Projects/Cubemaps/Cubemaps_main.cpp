@@ -274,18 +274,6 @@ int main() {
 	glEnableVertexAttribArray(1);
 	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
 
-	// -- dynamic reflection box --
-	const unsigned int DYNAMIC_ENV_SIZE = 512; // 반사 해상도 
-
-	unsigned int dynamicEnvFBO, dynamicEnvRBO, dynamicEnvCubeMap;
-	glGenFramebuffers(1, &dynamicEnvFBO);
-    glBindFramebuffer(GL_FRAMEBUFFER, dynamicEnvFBO);
-      
-
-
-
-
-
     //--screen quad--
     unsigned int screenquadVBO, screenquadVAO, screenquadEBO;
     glGenBuffers(1, &screenquadVBO);
